@@ -60,10 +60,16 @@ export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
     };
   }, [idPrefix]);
 
-  // 제출완료 건은 대시보드 현황에서 제외 (진행 중인 작업만 보여줌)
-  const monthCustomers = useMemo(
-    () => customers.filter((c) => c.monthPageId === monthPageId && !isCompleted(c.status)),
+  // "총 의뢰 수" 타일은 제출완료 포함 전체 건수를 보여준다
+  const allMonthCustomers = useMemo(
+    () => customers.filter((c) => c.monthPageId === monthPageId),
     [customers, monthPageId]
+  );
+
+  // 분석중/AS중 집계·목록은 제출완료 건을 제외 (진행 중인 작업만 보여줌)
+  const monthCustomers = useMemo(
+    () => allMonthCustomers.filter((c) => !isCompleted(c.status)),
+    [allMonthCustomers]
   );
 
   const analyzingTotal = useMemo(() => monthCustomers.filter((c) => isAnalyzing(c.status)).length, [monthCustomers]);
@@ -101,7 +107,7 @@ export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
       <div className="p-4 bg-white dark:bg-[#191919] space-y-4">
         {/* KPI 타일 */}
         <div className="flex flex-wrap gap-3">
-          <StatTile label={`${month}월 총 의뢰 수`} value={monthCustomers.length} tone="neutral" />
+          <StatTile label={`${month}월 총 의뢰 수`} value={allMonthCustomers.length} tone="neutral" />
           <StatTile label="분석 중인 의뢰 수" value={analyzingTotal} tone="blue" />
           <StatTile label="AS 진행 중인 의뢰 수" value={asTotal} tone="orange" />
         </div>
