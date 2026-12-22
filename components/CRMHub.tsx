@@ -6,6 +6,7 @@ import { Plus, ChevronDown, ChevronRight, Users, Trash2, X, AlertTriangle, Refre
 import { useWorkspaceStore } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
 import { warmPageEditorChunks } from "@/lib/warm-routes";
+import CRMDashboard from "@/components/CRMDashboard";
 
 const MONTH_NAMES = [
   "1월", "2월", "3월", "4월", "5월", "6월",
@@ -268,6 +269,9 @@ export default function CRMHub({
             </button>
           </div>
         </div>
+
+        {/* 대시보드: 현재 월 현황 + 담당자 필터 (스탯포디그리 고객관리양식 전용) */}
+        {idPrefix === "crm" && <CRMDashboard idPrefix={idPrefix} />}
 
         {/* Year input */}
         {showYearInput && (
