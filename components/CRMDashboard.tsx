@@ -20,6 +20,9 @@ function isAnalyzing(status: string): boolean {
 function isAS(status: string): boolean {
   return status.includes("A/S") || status.includes("AS");
 }
+function isCompleted(status: string): boolean {
+  return status.includes("제출완료");
+}
 
 export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
   const customers = useWorkspaceStore((s) => s.customers);
@@ -36,8 +39,9 @@ export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
     };
   }, [idPrefix]);
 
+  // 제출완료 건은 대시보드 현황에서 제외 (진행 중인 작업만 보여줌)
   const monthCustomers = useMemo(
-    () => customers.filter((c) => c.monthPageId === monthPageId),
+    () => customers.filter((c) => c.monthPageId === monthPageId && !isCompleted(c.status)),
     [customers, monthPageId]
   );
 
