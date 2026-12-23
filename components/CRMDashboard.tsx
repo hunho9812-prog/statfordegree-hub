@@ -3,10 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useWorkspaceStore } from "@/lib/store";
+import { resolveAssigneeColId, getCustomerAssigneeValue, normalizeOwnerName } from "@/lib/crm-assignee";
 import { Users } from "lucide-react";
 
-// 담당자는 3명 고정 (고객관리양식_대시보드.md 0-4)
-const FIXED_ASSIGNEES = ["김은호", "김현호", "김세윤"];
 // "전체" 필터를 가리키는 내부 키 (실제 담당자 이름과 겹치지 않는 값)
 const ALL_FILTER = "__all__";
 
@@ -46,6 +45,20 @@ function StatTile({ label, value, tone }: { label: string; value: number; tone: 
 
 export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
   const customers = useWorkspaceStore((s) => s.customers);
+  const customColumns = useWorkspaceStore((s) => s.customColumns);
+  const crmColOrder = useWorkspaceStore((s) => s.crmColOrder);
+  const crmHiddenCols = useWorkspaceStore((s) => s.crmHiddenCols);
+  const crmColTypes = useWorkspaceStore((s) => s.crmColTypes);
+  const crmAssignees = useWorkspaceStore((s) => s.crmAssignees);
+
+  // 실제 "담당자" 열 — 기본 _assignee 열이 숨겨지고 커스텀 열(type: assignee)로 대체된
+  // 워크스페이스에서도 c.assignee를 직접 읽지 않고 항상 실제로 쓰이는 열의 값을 읽는다.
+  // (CRM 테이블과 동일한 규칙을 lib/crm-assignee.ts에서 공유해서, 여기서 다르게 읽는
+  // 버그 — 예: 전부 "김은호"로 보이던 문제 — 가 재발하지 않게 한다.)
+  const assigneeColId = useMemo(
+    () => resolveAssigneeColId(customColumns, crmColOrder, crmHiddenCols, crmColTypes),
+    [customColumns, crmColOrder, crmHiddenCols, crmColTypes]
+  );
 
   // 접속 시점의 현재 연-월로 계산 (하드코딩 금지). Date의 getMonth()/getFullYear()가
   // 12월→1월 전환 시 연도도 함께 넘겨주므로 별도 보정 불필요.
@@ -77,14 +90,15 @@ export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
 
   const counts = useMemo(() => {
     const map: Record<string, { analyzing: number; as: number }> = {};
-    for (const name of FIXED_ASSIGNEES) map[name] = { analyzing: 0, as: 0 };
+    for (const name of crmAssignees) map[name] = { analyzing: 0, as: 0 };
     for (const c of monthCustomers) {
-      if (!map[c.assignee]) continue;
-      if (isAnalyzing(c.status)) map[c.assignee].analyzing++;
-      if (isAS(c.status)) map[c.assignee].as++;
+      const owner = normalizeOwnerName(getCustomerAssigneeValue(c, assigneeColId));
+      if (!map[owner]) continue;
+      if (isAnalyzing(c.status)) map[owner].analyzing++;
+      if (isAS(c.status)) map[owner].as++;
     }
     return map;
-  }, [monthCustomers]);
+  }, [monthCustomers, crmAssignees, assigneeColId]);
 
   // 버튼을 하나도 누르지 않은 기본 상태(null)에서는 고객 목록을 숨긴다
   const [selected, setSelected] = useState<string | null>(null);
@@ -93,9 +107,11 @@ export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
   // 목록에는 선택된 담당자(또는 전체) 중 분석중·AS중 상태인 고객만 노출
   const tableRows = useMemo(() => {
     if (selected === null) return [];
-    const base = selected === ALL_FILTER ? monthCustomers : monthCustomers.filter((c) => c.assignee === selected);
+    const base = selected === ALL_FILTER
+      ? monthCustomers
+      : monthCustomers.filter((c) => normalizeOwnerName(getCustomerAssigneeValue(c, assigneeColId)) === selected);
     return base.filter((c) => isAnalyzing(c.status) || isAS(c.status));
-  }, [monthCustomers, selected]);
+  }, [monthCustomers, selected, assigneeColId]);
 
   return (
     <div className="mb-8 rounded-xl border border-[#e9e9e7] dark:border-[#3a3a3a] overflow-hidden">
@@ -124,7 +140,7 @@ export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
           >
             전체 — 분석중 {analyzingTotal} · AS중 {asTotal}
           </button>
-          {FIXED_ASSIGNEES.map((name) => {
+          {crmAssignees.map((name) => {
             const c = counts[name];
             const active = selected === name;
             return (
@@ -174,7 +190,7 @@ export default function CRMDashboard({ idPrefix }: { idPrefix: string }) {
                         {c.name}
                       </Link>
                     </td>
-                    <td className="px-4 py-2 text-[#37352f] dark:text-[#e6e6e4]">{c.assignee || "—"}</td>
+                    <td className="px-4 py-2 text-[#37352f] dark:text-[#e6e6e4]">{normalizeOwnerName(getCustomerAssigneeValue(c, assigneeColId)) || "—"}</td>
                     <td className="px-4 py-2 text-[#37352f] dark:text-[#e6e6e4]">{c.status || "—"}</td>
                     <td className="px-4 py-2 text-[#9b9a97] truncate max-w-[240px]">{c.memo || "—"}</td>
                   </tr>
