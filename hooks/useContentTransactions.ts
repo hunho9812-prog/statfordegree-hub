@@ -6,19 +6,19 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 const REALTIME_DEBOUNCE_MS = 400;
 
-let cachedEntries: ContentTransaction[] | null = null;
+const cachedEntries: Record<string, ContentTransaction[]> = {};
 
-export function useContentTransactions() {
-  const [entries, setEntries] = useState<ContentTransaction[]>(() => cachedEntries ?? []);
-  const [loading, setLoading] = useState(() => cachedEntries === null);
+export function useContentTransactions(scope: string) {
+  const [entries, setEntries] = useState<ContentTransaction[]>(() => cachedEntries[scope] ?? []);
+  const [loading, setLoading] = useState(() => cachedEntries[scope] === undefined);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const reload = useCallback(async () => {
-    const data = await dbContentTransactions.fetchAll();
-    cachedEntries = data;
+    const data = await dbContentTransactions.fetchAll(scope);
+    cachedEntries[scope] = data;
     setEntries(data);
     setLoading(false);
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     reload();
@@ -31,7 +31,7 @@ export function useContentTransactions() {
     };
 
     const channel = supabase
-      .channel("content_transactions")
+      .channel(`content_transactions_${scope}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "content_transactions" }, scheduleReload)
       .subscribe();
 
@@ -39,15 +39,15 @@ export function useContentTransactions() {
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
       supabase?.removeChannel(channel);
     };
-  }, [reload]);
+  }, [reload, scope]);
 
   const add = useCallback(
     async (entry: { type: TransactionType; amount: number; occurredOn: string; memo: string }) => {
-      const result = await dbContentTransactions.insert(entry);
+      const result = await dbContentTransactions.insert(scope, entry);
       if (result.success) await reload();
       return result;
     },
-    [reload]
+    [scope, reload]
   );
 
   const update = useCallback(
@@ -63,10 +63,10 @@ export function useContentTransactions() {
     await dbContentTransactions.remove(id);
     setEntries((prev) => {
       const next = prev.filter((e) => e.id !== id);
-      cachedEntries = next;
+      cachedEntries[scope] = next;
       return next;
     });
-  }, []);
+  }, [scope]);
 
   return { entries, loading, add, update, remove };
 }

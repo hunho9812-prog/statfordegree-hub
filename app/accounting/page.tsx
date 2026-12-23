@@ -11,7 +11,7 @@ const DEFAULT_PAGE_TITLE = "회계";
 
 const CARDS = [
   { key: "accounting_stats_title", emoji: "📊", iconBg: "bg-[#e6ebf1] dark:bg-[#232b33]", title: "통계",      href: "/accounting/stats" },
-  { key: "accounting_transfer_title", emoji: "🔄", iconBg: "bg-[#e7eaec] dark:bg-[#262a2d]", title: "자동이체",   href: "/accounting/transfer" },
+  { key: "accounting_transfer_title", emoji: "🔄", iconBg: "bg-[#e7eaec] dark:bg-[#262a2d]", title: "비용관리",   href: "/accounting/transfer" },
   { key: "accounting_payroll_title", emoji: "👷", iconBg: "bg-[#eeede9] dark:bg-[#2a2a27]", title: "인건비",    href: "/accounting/payroll" },
   { key: "accounting_ledger_title", emoji: "📒", iconBg: "bg-[#e7ece6] dark:bg-[#26302a]", title: "장부",      href: "/accounting/ledger" },
   { key: "accounting_cash_receipts_title", emoji: "🧾", iconBg: "bg-[#f1e8e0] dark:bg-[#332a23]", title: "현금영수증", href: "/accounting/cash-receipts" },

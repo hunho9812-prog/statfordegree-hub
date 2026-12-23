@@ -4,6 +4,7 @@ export type TransactionType = "income" | "expense";
 
 export interface ContentTransactionRow {
   id: string;
+  scope: string;
   type: TransactionType;
   amount: number;
   occurred_on: string;
@@ -30,11 +31,12 @@ function rowToEntry(r: ContentTransactionRow): ContentTransaction {
 }
 
 export const dbContentTransactions = {
-  async fetchAll(): Promise<ContentTransaction[]> {
+  async fetchAll(scope: string): Promise<ContentTransaction[]> {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("content_transactions")
       .select("*")
+      .eq("scope", scope)
       .order("occurred_on", { ascending: false })
       .order("created_at", { ascending: false });
     if (error) {
@@ -44,7 +46,7 @@ export const dbContentTransactions = {
     return (data as ContentTransactionRow[]).map(rowToEntry);
   },
 
-  async insert(entry: {
+  async insert(scope: string, entry: {
     type: TransactionType;
     amount: number;
     occurredOn: string;
@@ -52,6 +54,7 @@ export const dbContentTransactions = {
   }): Promise<{ success: boolean; error?: string }> {
     if (!supabase) return { success: false, error: "Supabase가 설정되지 않았습니다." };
     const { error } = await supabase.from("content_transactions").insert({
+      scope,
       type: entry.type,
       amount: entry.amount,
       occurred_on: entry.occurredOn,

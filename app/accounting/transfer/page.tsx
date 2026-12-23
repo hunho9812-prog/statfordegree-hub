@@ -10,7 +10,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { EditableTitle } from "@/components/EditableTitle";
 
 const PAGE_TITLE_KEY = "accounting_transfer_title";
-const DEFAULT_PAGE_TITLE = "자동이체";
+const DEFAULT_PAGE_TITLE = "비용관리";
 
 interface DebitItem {
   id: string;

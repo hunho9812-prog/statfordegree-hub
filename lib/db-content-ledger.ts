@@ -2,6 +2,7 @@ import { supabase } from "./supabase";
 
 export interface ContentLedgerRow {
   id: string;
+  scope: string;
   year: number;
   month: number;
   sales: number;
@@ -36,21 +37,23 @@ function rowToEntry(r: ContentLedgerRow): ContentLedgerEntry {
 }
 
 export const dbContentLedger = {
-  async fetchAll(): Promise<ContentLedgerEntry[]> {
+  async fetchAll(scope: string): Promise<ContentLedgerEntry[]> {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("content_ledger")
       .select("*")
+      .eq("scope", scope)
       .order("year", { ascending: true })
       .order("month", { ascending: true });
     if (error) { console.error("[content_ledger] fetchAll:", error); return []; }
     return (data as ContentLedgerRow[]).map(rowToEntry);
   },
 
-  async upsert(entry: ContentLedgerEntry): Promise<{ success: boolean; error?: string }> {
+  async upsert(scope: string, entry: ContentLedgerEntry): Promise<{ success: boolean; error?: string }> {
     if (!supabase) return { success: false, error: "Supabase가 설정되지 않았습니다." };
     const { error } = await supabase.from("content_ledger").upsert(
       {
+        scope,
         year: entry.year,
         month: entry.month,
         sales: entry.sales,
@@ -60,7 +63,7 @@ export const dbContentLedger = {
         profit: entry.profit,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: "year,month" }
+      { onConflict: "scope,year,month" }
     );
     if (error) {
       console.error("[content_ledger] upsert:", error);
@@ -69,11 +72,12 @@ export const dbContentLedger = {
     return { success: true };
   },
 
-  async delete(year: number, month: number): Promise<void> {
+  async delete(scope: string, year: number, month: number): Promise<void> {
     if (!supabase) return;
     const { error } = await supabase
       .from("content_ledger")
       .delete()
+      .eq("scope", scope)
       .eq("year", year)
       .eq("month", month);
     if (error) console.error("[content_ledger] delete:", error);

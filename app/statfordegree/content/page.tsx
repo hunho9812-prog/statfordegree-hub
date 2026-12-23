@@ -10,8 +10,8 @@ const PAGE_TITLE_KEY = "statfordegree_content_title";
 const DEFAULT_PAGE_TITLE = "콘텐츠 관리";
 
 const CARDS = [
-  { key: "content_ledger_title", emoji: "📒", iconBg: "bg-[#f0e6e5] dark:bg-[#312625]", title: "현금흐름표", href: "/statfordegree/content/ledger" },
-  { key: "content_transactions_title", emoji: "🧾", iconBg: "bg-[#e7ece6] dark:bg-[#26302a]", title: "거래 기록", href: "/statfordegree/content/transactions" },
+  { key: "content_ebook_title", emoji: "📚", iconBg: "bg-[#f0e6e5] dark:bg-[#312625]", title: "전자책", href: "/statfordegree/content/ebook" },
+  { key: "content_lecture_title", emoji: "🎬", iconBg: "bg-[#e7ece6] dark:bg-[#26302a]", title: "동영상 강의", href: "/statfordegree/content/lecture" },
 ];
 
 export default function ContentManagementPage() {
