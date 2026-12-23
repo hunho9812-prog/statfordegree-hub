@@ -6,6 +6,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useWorkspaceStore } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
 import type { Customer, CustomerRoute, StatusOption, StatusCategory, CustomColumnDef, CustomColumnType, CrmTag } from "@/lib/types";
+import { resolveAssigneeColId, normalizeOwnerName } from "@/lib/crm-assignee";
 import { v4 as uuidv4 } from "uuid";
 import {
   Plus, Trash2, Settings, X, Check, GripVertical, ArrowRightLeft,
@@ -30,14 +31,9 @@ function getAssigneeStyle(name: string, assignees: string[]) {
   return ASSIGNEE_PALETTE[idx >= 0 ? idx % ASSIGNEE_PALETTE.length : 0];
 }
 
-// 담당자 필터 버튼 — 고정 3명, 순서 고정. 담당자 추가 시 이 배열만 수정하면 된다.
-const CRM_OWNER_FILTERS = ["김은호", "김현호", "김세윤"];
-
-// 담당자 값 비교용 정규화 — 과거 데이터에 섞여 들어간 앞뒤 공백이나
-// 자모 분리(NFD) 인코딩 때문에 화면엔 똑같이 보여도 "===" 비교가 깨지는 걸 방지한다.
-function normalizeOwnerName(v: string | null | undefined): string {
-  return (v ?? "").normalize("NFC").trim();
-}
+// 담당자 필터 버튼 목록은 crmAssignees(store, 담당자 옵션 편집으로 관리)를 그대로 따른다.
+// 과거엔 여기 별도로 고정 배열을 두었는데, crmAssignees에 담당자가 추가돼도 필터 버튼엔
+// 반영되지 않는 불일치가 생겼다 — 단일 소스(crmAssignees)만 쓰도록 통일.
 
 const TAG_COLOR_PRESETS: CrmTag[] = [
   { label: "", bg: "#eef2ff", text: "#4338ca" },
@@ -936,13 +932,15 @@ function AddCustomerRow({ statuses, allCols, onSave, onCancel, assignees, tags, 
   defaultAssignee?: string;
 }) {
   const [form, setForm] = useState(() => {
-    const base = { ...EMPTY_FORM, assignee: assignees[0] ?? EMPTY_FORM.assignee };
-    if (!defaultAssignee) return base;
+    const initialAssignee = defaultAssignee ?? assignees[0] ?? EMPTY_FORM.assignee;
+    const base = { ...EMPTY_FORM, assignee: initialAssignee };
     // 담당자 필터 버튼이 가리키는 열이 기본 _assignee 열이 아니라 커스텀 열(type: assignee)로
-    // 대체된 워크스페이스도 있으므로, 실제로 쓰이는 열에 기본값을 채운다.
+    // 대체된 워크스페이스도 있으므로, 실제로 쓰이는 열에 기본값을 채운다. 이때 기본 assignee
+    // 필드도 같은 값으로 함께 채워야 대시보드·현금영수증처럼 그 필드를 직접 읽는 화면도
+    // 올바른 값을 본다 (여기서 불일치가 나면 "전부 김은호로 보임" 같은 버그가 재발한다).
     const assigneeCol = allCols.find((c) => c.effectiveType === "assignee");
-    if (!assigneeCol || assigneeCol.id === "_assignee") return { ...base, assignee: defaultAssignee };
-    return { ...base, custom_fields: { ...base.custom_fields, [assigneeCol.id]: defaultAssignee } };
+    if (!assigneeCol || assigneeCol.id === "_assignee") return base;
+    return { ...base, custom_fields: { ...base.custom_fields, [assigneeCol.id]: initialAssignee } };
   });
   const nameRef = useRef<HTMLInputElement>(null);
   useEffect(() => { nameRef.current?.focus(); }, []);
@@ -1020,7 +1018,9 @@ function AddCustomerRow({ statuses, allCols, onSave, onCancel, assignees, tags, 
           case "date":
             return <td key={col.id} className="px-3 py-2"><input type="date" value={String(cfVal2 ?? "")} onChange={(e) => cfSet(e.target.value)} className="w-full bg-transparent outline-none text-sm cursor-pointer" /></td>;
           case "assignee":
-            return <td key={col.id} className="px-3 py-2"><AssigneeCell value={String(cfVal2 ?? "")} onChange={(v) => cfSet(v)} assignees={assignees} /></td>;
+            // 이 커스텀 열이 실제 "담당자" 열로 쓰이는 경우, 기본 assignee 필드도 함께
+            // 갱신해야 그 필드를 직접 읽는 화면(대시보드, 현금영수증 등)이 틀어지지 않는다.
+            return <td key={col.id} className="px-3 py-2"><AssigneeCell value={String(cfVal2 ?? "")} onChange={(v) => { cfSet(v); set("assignee", v); }} assignees={assignees} /></td>;
           case "status":
             return <td key={col.id} className="px-3 py-2 min-w-[120px]"><StatusCell value={String(cfVal2 ?? "")} statuses={statuses} onChange={(v) => cfSet(v)} /></td>;
           default:
@@ -1205,7 +1205,16 @@ const DataRow = memo(function DataRow({ customer, statuses, allCols, onUpdate, o
           } else {
             const cfv: boolean | string | null =
               typeof v === "number" ? String(v) : v;
-            onUpdate(customer.id, { custom_fields: { ...customer.custom_fields, [col.id]: cfv } });
+            const updates: Partial<Omit<Customer, "id" | "created_at">> = {
+              custom_fields: { ...customer.custom_fields, [col.id]: cfv },
+            };
+            // 커스텀 열이 실제 "담당자" 열로 쓰이는 경우 기본 assignee 필드도 같이 맞춰둔다.
+            // 그래야 대시보드·현금영수증처럼 커스텀 열 구조를 모르고 c.assignee만 보는
+            // 화면도 틀린 값("김은호" 등 예전 기본값)을 보지 않는다.
+            if (col.effectiveType === "assignee" && typeof cfv === "string") {
+              updates.assignee = cfv;
+            }
+            onUpdate(customer.id, updates);
           }
         };
 
@@ -1302,9 +1311,12 @@ export default function CRMPage({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // 담당자 필터 버튼 목록 — crmAssignees(담당자 옵션 편집)가 단일 소스.
+  const crmAssignees = useWorkspaceStore((s) => s.crmAssignees);
+
   // ─── 담당자 필터 (URL ?owner=) ─────────────────────────────────────────────
   const rawOwnerParam = searchParams.get("owner");
-  const activeOwner = rawOwnerParam && CRM_OWNER_FILTERS.includes(rawOwnerParam) ? rawOwnerParam : null;
+  const activeOwner = rawOwnerParam && crmAssignees.includes(rawOwnerParam) ? rawOwnerParam : null;
 
   // 다른 월로 이동해 URL에 owner가 안 실려 있으면, 이전에 선택해 둔 담당자를 이어서 적용한다.
   const restoredPathnameRef = useRef<string | null>(null);
@@ -1348,7 +1360,7 @@ export default function CRMPage({
     upsertCustomColumn, deleteCustomColumn, reorderCustomColumns,
     crmColOrder, crmColLabels, crmHiddenCols, crmColTypes,
     setCrmColOrder, setCrmColLabel, setCrmHiddenCols, setCrmColType,
-    crmAssignees, crmTags, setCrmAssignees, setCrmTags,
+    crmTags, setCrmAssignees, setCrmTags,
   } = useWorkspaceStore(
     useShallow((s) => ({
       customers: s.customers,
@@ -1370,7 +1382,6 @@ export default function CRMPage({
       setCrmColLabel: s.setCrmColLabel,
       setCrmHiddenCols: s.setCrmHiddenCols,
       setCrmColType: s.setCrmColType,
-      crmAssignees: s.crmAssignees,
       crmTags: s.crmTags,
       setCrmAssignees: s.setCrmAssignees,
       setCrmTags: s.setCrmTags,
@@ -1701,7 +1712,7 @@ export default function CRMPage({
   // 담당자 필터 버튼에 표시할 "해당 월 인원 수" — 필터와 무관하게 해당 월 전체 기준
   const ownerFilterCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const name of CRM_OWNER_FILTERS) counts[name] = 0;
+    for (const name of crmAssignees) counts[name] = 0;
     for (const c of monthScoped) {
       const owner = normalizeOwnerName(getColVal(c, assigneeColId));
       if (owner && counts[owner] !== undefined) counts[owner]++;
@@ -1914,7 +1925,7 @@ export default function CRMPage({
             </button>
           )}
           <div className="flex items-center gap-1">
-            {CRM_OWNER_FILTERS.map((name) => {
+            {crmAssignees.map((name) => {
               const active = activeOwner === name;
               return (
                 <button key={name} onClick={() => toggleOwnerFilter(name)}

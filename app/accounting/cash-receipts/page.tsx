@@ -11,6 +11,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useCashReceipts } from "@/hooks/useCashReceipts";
 import { type CashReceipt } from "@/lib/db-cash-receipts";
 import { useWorkspaceStore } from "@/lib/store";
+import { resolveAssigneeColId, getCustomerAssigneeValue } from "@/lib/crm-assignee";
 import { usePageTitles } from "@/hooks/usePageTitles";
 import { useAuth } from "@/components/AuthProvider";
 import { EditableTitle } from "@/components/EditableTitle";
@@ -356,6 +357,18 @@ function CashReceiptsInner() {
   const pageTitle = getTitle(PAGE_TITLE_KEY, DEFAULT_PAGE_TITLE);
   const customers = useWorkspaceStore((s) => s.customers);
   const pages = useWorkspaceStore((s) => s.pages);
+  const customColumns = useWorkspaceStore((s) => s.customColumns);
+  const crmColOrder = useWorkspaceStore((s) => s.crmColOrder);
+  const crmHiddenCols = useWorkspaceStore((s) => s.crmHiddenCols);
+  const crmColTypes = useWorkspaceStore((s) => s.crmColTypes);
+
+  // 실제 "담당자" 열 — CRM 테이블에서 기본 _assignee 열이 숨겨지고 커스텀 열(type:
+  // assignee)로 대체된 경우에도, c.assignee를 직접 읽지 않고 실제로 쓰이는 열의 값을
+  // 읽는다. (CRM 테이블과 동일한 규칙을 lib/crm-assignee.ts에서 공유)
+  const assigneeColId = useMemo(
+    () => resolveAssigneeColId(customColumns, crmColOrder, crmHiddenCols, crmColTypes),
+    [customColumns, crmColOrder, crmHiddenCols, crmColTypes]
+  );
 
   // Month: ?month=YYYY-MM 쿼리 파라미터 우선 사용
   const [month, setMonth] = useState(() => {
@@ -448,10 +461,10 @@ function CashReceiptsInner() {
     customers.map((c) => ({
       id: c.id,
       name: c.name,
-      assignee: c.assignee ?? "",
+      assignee: getCustomerAssigneeValue(c, assigneeColId) || c.assignee || "",
       total_amount: c.total_amount ?? 0,
     })),
-    [customers]
+    [customers, assigneeColId]
   );
 
   // Months that have data (for sidebar dots)
