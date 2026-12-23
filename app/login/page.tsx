@@ -66,7 +66,7 @@ function LoginForm() {
 
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg mb-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#eeede9] dark:bg-[#2a2a27] flex items-center justify-center text-2xl mb-4">
             📚
           </div>
           <h1 className="text-2xl font-bold text-[#37352f] dark:text-[#e6e6e4] tracking-tight">

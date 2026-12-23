@@ -10,8 +10,8 @@ const PAGE_TITLE_KEY = "statfordegree_content_title";
 const DEFAULT_PAGE_TITLE = "콘텐츠 관리";
 
 const CARDS = [
-  { key: "content_ledger_title", emoji: "📒", iconBg: "from-rose-400 to-red-500", title: "현금흐름표", href: "/statfordegree/content/ledger" },
-  { key: "content_transactions_title", emoji: "🧾", iconBg: "from-emerald-400 to-teal-500", title: "거래 기록", href: "/statfordegree/content/transactions" },
+  { key: "content_ledger_title", emoji: "📒", iconBg: "bg-[#f0e6e5] dark:bg-[#312625]", title: "현금흐름표", href: "/statfordegree/content/ledger" },
+  { key: "content_transactions_title", emoji: "🧾", iconBg: "bg-[#e7ece6] dark:bg-[#26302a]", title: "거래 기록", href: "/statfordegree/content/transactions" },
 ];
 
 export default function ContentManagementPage() {
@@ -47,7 +47,7 @@ export default function ContentManagementPage() {
               prefetch
               className="group bg-white dark:bg-[#252525] rounded-2xl p-6 border border-[#e9e9e7] dark:border-[#2f2f2f] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-1 flex flex-col items-center gap-3 text-center"
             >
-              <div className={`w-[68px] h-[68px] rounded-[18px] bg-gradient-to-br ${card.iconBg} flex items-center justify-center text-3xl shadow-md`}>
+              <div className={`w-[68px] h-[68px] rounded-[18px] ${card.iconBg} flex items-center justify-center text-3xl`}>
                 {card.emoji}
               </div>
               <p className="font-medium text-sm text-[#37352f] dark:text-[#e6e6e4]">{getTitle(card.key, card.title)}</p>

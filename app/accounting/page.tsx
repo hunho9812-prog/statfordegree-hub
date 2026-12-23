@@ -10,11 +10,11 @@ const PAGE_TITLE_KEY = "accounting_title";
 const DEFAULT_PAGE_TITLE = "회계";
 
 const CARDS = [
-  { key: "accounting_stats_title", emoji: "📊", iconBg: "from-indigo-400 to-blue-600",   title: "통계",      href: "/accounting/stats" },
-  { key: "accounting_transfer_title", emoji: "🔄", iconBg: "from-blue-400 to-indigo-500",   title: "자동이체",   href: "/accounting/transfer" },
-  { key: "accounting_payroll_title", emoji: "👷", iconBg: "from-cyan-400 to-sky-500",      title: "인건비",    href: "/accounting/payroll" },
-  { key: "accounting_ledger_title", emoji: "📒", iconBg: "from-green-400 to-emerald-500", title: "장부",      href: "/accounting/ledger" },
-  { key: "accounting_cash_receipts_title", emoji: "🧾", iconBg: "from-orange-400 to-amber-500",  title: "현금영수증", href: "/accounting/cash-receipts" },
+  { key: "accounting_stats_title", emoji: "📊", iconBg: "bg-[#e6ebf1] dark:bg-[#232b33]", title: "통계",      href: "/accounting/stats" },
+  { key: "accounting_transfer_title", emoji: "🔄", iconBg: "bg-[#e7eaec] dark:bg-[#262a2d]", title: "자동이체",   href: "/accounting/transfer" },
+  { key: "accounting_payroll_title", emoji: "👷", iconBg: "bg-[#eeede9] dark:bg-[#2a2a27]", title: "인건비",    href: "/accounting/payroll" },
+  { key: "accounting_ledger_title", emoji: "📒", iconBg: "bg-[#e7ece6] dark:bg-[#26302a]", title: "장부",      href: "/accounting/ledger" },
+  { key: "accounting_cash_receipts_title", emoji: "🧾", iconBg: "bg-[#f1e8e0] dark:bg-[#332a23]", title: "현금영수증", href: "/accounting/cash-receipts" },
 ];
 
 export default function AccountingPage() {
@@ -51,7 +51,7 @@ export default function AccountingPage() {
               prefetch
               className="group bg-white dark:bg-[#252525] rounded-2xl p-6 border border-[#e9e9e7] dark:border-[#2f2f2f] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-1 flex flex-col items-center gap-3 text-center"
             >
-              <div className={`w-[68px] h-[68px] rounded-[18px] bg-gradient-to-br ${card.iconBg} flex items-center justify-center text-3xl shadow-md`}>
+              <div className={`w-[68px] h-[68px] rounded-[18px] ${card.iconBg} flex items-center justify-center text-3xl`}>
                 {card.emoji}
               </div>
               <p className="font-medium text-sm text-[#37352f] dark:text-[#e6e6e4]">{card.key ? getTitle(card.key, card.title) : card.title}</p>

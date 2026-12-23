@@ -26,20 +26,30 @@ export interface DashCard {
   group?: string;
 }
 
-const GRADIENT_OPTIONS = [
-  "from-indigo-400 to-blue-600",
-  "from-blue-400 to-indigo-500",
-  "from-cyan-400 to-sky-500",
-  "from-green-400 to-emerald-500",
-  "from-sky-500 to-blue-600",
-  "from-violet-400 to-purple-600",
-  "from-amber-400 to-orange-500",
-  "from-rose-400 to-red-500",
-  "from-pink-400 to-fuchsia-500",
-  "from-teal-400 to-cyan-600",
-  "from-lime-400 to-green-600",
-  "from-orange-400 to-amber-600",
+// 카드 아이콘 타일 배경 — 채도 높은 2색 그라데이션 대신, 홈 화면과 같은 계열의
+// 차분한 단색 틴트 8종. 명도·채도를 맞춰서 어떤 조합이어도 튀지 않는다.
+const TILE_OPTIONS = [
+  "bg-[#e7ece6] dark:bg-[#26302a]", // sage
+  "bg-[#eeede9] dark:bg-[#2a2a27]", // stone
+  "bg-[#e6ebf1] dark:bg-[#232b33]", // dust
+  "bg-[#f1e8e0] dark:bg-[#332a23]", // clay
+  "bg-[#e2e9e0] dark:bg-[#222b23]", // moss
+  "bg-[#f1ecdd] dark:bg-[#322d20]", // sand
+  "bg-[#f0e6e5] dark:bg-[#312625]", // rose
+  "bg-[#e7eaec] dark:bg-[#262a2d]", // slate
 ];
+
+// 이전(그라데이션) 버전에서 저장된 카드를 위한 호환 처리 — "from-"로 시작하는
+// 옛 값이 발견되면 카드 id를 해시해 새 TILE_OPTIONS 중 하나로 결정적으로 치환한다.
+// (한 사용자가 직접 커스터마이징해 localStorage에 저장해둔 색상이 업데이트 후
+// 사라지거나 깨져 보이지 않도록 하기 위함 — 완전히 같은 색은 아니어도 카드마다
+// 다른 톤을 유지한다.)
+function normalizeIconBg(iconBg: string, id: string): string {
+  if (iconBg.startsWith("bg-[")) return iconBg;
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return TILE_OPTIONS[h % TILE_OPTIONS.length];
+}
 
 const QUICK_EMOJIS = ["📊","🔄","👷","📒","📋","👥","✅","⚙️","🏠","📁","📝","🎯","💡","🔑","📅","💼","🗂️","📌","⭐","🔧","📈","💰","🏷️","🖼️"];
 
@@ -48,7 +58,10 @@ function loadCards(storageKey: string, defaultCards: DashCard[]): DashCard[] {
   try {
     const raw = localStorage.getItem(storageKey);
     if (raw) {
-      const saved = JSON.parse(raw) as DashCard[];
+      const saved = (JSON.parse(raw) as DashCard[]).map((c) => ({
+        ...c,
+        iconBg: normalizeIconBg(c.iconBg, c.id),
+      }));
       const hasGroups = defaultCards.some((c) => c.group);
       if (!hasGroups) return saved;
       // 그룹 필드가 새로 추가된 경우: 기존에 저장된(그룹 정보 없는) 카드에
@@ -258,7 +271,7 @@ export default function DashboardHub({
                 .filter(({ card }) => (card.group ?? groupOrder[0]) === group);
               return (
                 <div key={group}>
-                  <p className="text-xs font-bold text-[#9b9a97] tracking-[0.04em] uppercase mb-3 px-1">
+                  <p className="text-xs font-semibold text-[#9b9a97] mb-3 px-1">
                     {group}
                   </p>
                   {renderGrid(groupCards, group)}
@@ -349,7 +362,7 @@ function DashCardItem({
           <div className="relative" ref={emojiRef}>
             <button
               onClick={() => { setShowEmojiPop((v) => !v); setShowGradPop(false); }}
-              className={`w-[60px] h-[60px] rounded-[16px] bg-gradient-to-br ${card.iconBg} flex items-center justify-center text-2xl shadow-md hover:scale-105 transition-transform`}
+              className={`w-[60px] h-[60px] rounded-[16px] ${card.iconBg} flex items-center justify-center text-2xl hover:scale-105 transition-transform`}
               title="이모지 변경"
             >
               {card.emoji}
@@ -382,9 +395,9 @@ function DashCardItem({
               <div className="absolute left-1/2 -translate-x-1/2 top-7 z-50 bg-white dark:bg-[#2f2f2f] border border-[#e9e9e7] dark:border-[#3f3f3f] rounded-xl shadow-xl p-2 w-44">
                 <p className="text-[10px] text-[#9b9a97] mb-1.5 px-1 font-medium">배경 색상</p>
                 <div className="grid grid-cols-4 gap-1">
-                  {GRADIENT_OPTIONS.map((g) => (
+                  {TILE_OPTIONS.map((g) => (
                     <button key={g} onClick={() => { onGradientChange(g); setShowGradPop(false); }}
-                      className={cn(`w-8 h-8 rounded-lg bg-gradient-to-br ${g} hover:scale-110 transition-transform shadow-sm`,
+                      className={cn(`w-8 h-8 rounded-lg ${g} hover:scale-110 transition-transform`,
                         card.iconBg === g && "ring-2 ring-blue-400 ring-offset-1"
                       )} />
                   ))}
@@ -416,7 +429,7 @@ function DashCardItem({
       prefetch
       className="group bg-white dark:bg-[#252525] rounded-2xl p-5 border border-[#e9e9e7] dark:border-[#2f2f2f] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-1 flex flex-col items-center gap-3 text-center"
     >
-      <div className={`w-[68px] h-[68px] rounded-[18px] bg-gradient-to-br ${card.iconBg} flex items-center justify-center text-3xl shadow-md`}>
+      <div className={`w-[68px] h-[68px] rounded-[18px] ${card.iconBg} flex items-center justify-center text-3xl`}>
         {card.emoji}
       </div>
       <p className="font-medium text-sm text-[#37352f] dark:text-[#e6e6e4]">
@@ -440,7 +453,7 @@ function AddCardModal({ existingIds, presetLinks, groups, defaultGroup, onAdd, o
   const [customTitle, setCustomTitle] = useState("");
   const [customHref, setCustomHref] = useState("/");
   const [customEmoji, setCustomEmoji] = useState("📄");
-  const [customGrad, setCustomGrad] = useState(GRADIENT_OPTIONS[0]);
+  const [customGrad, setCustomGrad] = useState(TILE_OPTIONS[0]);
   const [selectedGroup, setSelectedGroup] = useState<string | undefined>(defaultGroup);
   const [showEmojiPop, setShowEmojiPop] = useState(false);
 
@@ -524,7 +537,7 @@ function AddCardModal({ existingIds, presetLinks, groups, defaultGroup, onAdd, o
                     onClick={() => onAdd(withGroup(p))}
                     className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[#e9e9e7] dark:border-[#3f3f3f] hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/10 transition-all text-left"
                   >
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${p.iconBg} flex items-center justify-center text-xl shadow-sm flex-shrink-0`}>
+                    <div className={`w-10 h-10 rounded-xl ${p.iconBg} flex items-center justify-center text-xl flex-shrink-0`}>
                       {p.emoji}
                     </div>
                     <div>
@@ -542,7 +555,7 @@ function AddCardModal({ existingIds, presetLinks, groups, defaultGroup, onAdd, o
                 <div className="relative">
                   <button
                     onClick={() => setShowEmojiPop((v) => !v)}
-                    className={`w-12 h-12 rounded-xl bg-gradient-to-br ${customGrad} flex items-center justify-center text-2xl shadow-md hover:scale-105 transition-transform`}
+                    className={`w-12 h-12 rounded-xl ${customGrad} flex items-center justify-center text-2xl hover:scale-105 transition-transform`}
                   >
                     {customEmoji}
                   </button>
@@ -562,9 +575,9 @@ function AddCardModal({ existingIds, presetLinks, groups, defaultGroup, onAdd, o
                 <div className="flex-1">
                   <p className="text-xs text-[#9b9a97] mb-1 font-medium">배경 색상</p>
                   <div className="grid grid-cols-6 gap-1">
-                    {GRADIENT_OPTIONS.map((g) => (
+                    {TILE_OPTIONS.map((g) => (
                       <button key={g} onClick={() => setCustomGrad(g)}
-                        className={cn(`w-6 h-6 rounded-md bg-gradient-to-br ${g} hover:scale-110 transition-transform shadow-sm`,
+                        className={cn(`w-6 h-6 rounded-md ${g} hover:scale-110 transition-transform`,
                           customGrad === g && "ring-2 ring-blue-400 ring-offset-1"
                         )} />
                     ))}
