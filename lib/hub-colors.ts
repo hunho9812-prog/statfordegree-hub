@@ -20,3 +20,8 @@ export const HUB_ACCENT_COLORS = [
 export function getHubAccentColor(index: number): string {
   return HUB_ACCENT_COLORS[index % HUB_ACCENT_COLORS.length];
 }
+
+// 카드 수에 맞는 허브 그리드 열 수 — 2개/4개는 2열로 채워 빈 칸을 없앤다.
+export function getHubGridCols(count: number): string {
+  return count === 2 || count === 4 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3";
+}

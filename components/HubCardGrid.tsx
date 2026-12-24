@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
-import { getHubAccentColor } from "@/lib/hub-colors";
+import { getHubAccentColor, getHubGridCols } from "@/lib/hub-colors";
 
 export interface HubCardSpec {
   key?: string;
@@ -25,7 +25,7 @@ export function HubCardGrid({
   getTitle?: (key: string, fallback: string) => string;
 }) {
   return (
-    <div className="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-5">
+    <div className={`w-full max-w-6xl grid ${getHubGridCols(cards.length)} gap-5`}>
       {cards.map((card, i) => {
         const Icon = card.icon;
         const label = card.key && getTitle ? getTitle(card.key, card.title) : card.title;
@@ -36,7 +36,7 @@ export function HubCardGrid({
             href={card.href}
             prefetch
             style={accentStyle}
-            className="group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[152px] border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[var(--accent)] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-4"
+            className="group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[clamp(180px,22vh,240px)] border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[var(--accent)] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-4"
           >
             <Icon size={30} strokeWidth={1.5} className="text-[var(--accent)]" />
             <span className="font-display-en italic text-[15px] leading-none w-7 pt-2 border-t-2 border-[var(--accent)] text-[var(--accent)] transition-[width] duration-200 group-hover:w-10">

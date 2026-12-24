@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useWorkspaceStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { HUB_ACCENT_COLORS, getHubAccentColor } from "@/lib/hub-colors";
+import { HUB_ACCENT_COLORS, getHubAccentColor, getHubGridCols } from "@/lib/hub-colors";
 
 // 카드 id → 아이콘. 미니멀("스튜디오 인덱스") 톤을 유지하기 위해 얇은 선 아이콘만
 // 쓰고 색상 타일/그라데이션은 쓰지 않는다. 매핑이 없는(사용자가 직접 추가한) 카드는
@@ -185,8 +185,15 @@ export default function DashboardHub({
     setShowAddModal(true);
   };
 
+  // 그룹끼리 열이 어긋나지 않도록 가장 큰 그룹의 카드 수로 열 수를 정한다.
+  const gridCols = getHubGridCols(
+    hasGroups
+      ? Math.max(...groupOrder.map((g) => cards.filter((c) => (c.group ?? groupOrder[0]) === g).length))
+      : cards.length
+  );
+
   const renderGrid = (groupCards: { card: DashCard; idx: number }[], group?: string) => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+    <div className={cn("grid gap-5", gridCols)}>
       {groupCards.map(({ card, idx }, posInGroup) => (
         <DashCardItem
           key={card.id}
@@ -206,7 +213,7 @@ export default function DashboardHub({
         <button
           onClick={() => openAddModal(group)}
           className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-[2px] border-2 border-dashed border-[#d9d9d7] dark:border-[#3f3f3f] bg-transparent transition-colors min-h-[152px] text-[#9b9a97] dark:text-[#6b6b6b]",
+            "flex flex-col items-center justify-center gap-2 rounded-[2px] border-2 border-dashed border-[#d9d9d7] dark:border-[#3f3f3f] bg-transparent transition-colors min-h-[clamp(180px,22vh,240px)] text-[#9b9a97] dark:text-[#6b6b6b]",
             "hover:border-[#1d4f46] dark:hover:border-[#6fb8a8] hover:bg-[#1d4f46]/5 dark:hover:bg-[#6fb8a8]/10 hover:text-[#1d4f46] dark:hover:text-[#6fb8a8]"
           )}
         >
@@ -270,7 +277,7 @@ export default function DashboardHub({
 
       {/* Cards — centered */}
       <div className="flex flex-col items-center justify-center px-8 py-8">
-        <div className="w-full max-w-2xl flex flex-col gap-8">
+        <div className="w-full max-w-6xl flex flex-col gap-8">
           {hasGroups ? (
             groupOrder.map((group, groupIdx) => {
               const groupCards = cards
@@ -356,7 +363,7 @@ function DashCardItem({
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         className={cn(
-          "relative group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[152px] border-2 flex flex-col items-start gap-3 cursor-grab active:cursor-grabbing",
+          "relative group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[clamp(180px,22vh,240px)] border-2 flex flex-col items-start gap-3 cursor-grab active:cursor-grabbing",
           ACCENT_BORDER
         )}
       >
@@ -399,7 +406,7 @@ function DashCardItem({
       href={card.href}
       prefetch
       style={{ "--accent": accent } as React.CSSProperties}
-      className="group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[152px] border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[var(--accent)] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-4"
+      className="group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[clamp(180px,22vh,240px)] border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[var(--accent)] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-4"
     >
       <Icon size={30} strokeWidth={1.5} style={{ color: accent }} />
       <IndexMark index={index} interactive color={accent} />
