@@ -18,6 +18,41 @@
   --notion-border: #2f2f2f;
 }
 
+/* "스튜디오 인덱스" 방향 — 허브/진입 화면 전용 타이포그래피.
+   본문 기본 폰트는 바꾸지 않고, 이 유틸리티 클래스를 쓰는 화면에서만 적용된다. */
+.font-display-en {
+  font-family: "Besley", Georgia, "Times New Roman", serif;
+}
+.font-display-kr {
+  font-family: "Noto Serif KR", Georgia, serif;
+}
+.font-body-kr {
+  font-family: "Gothic A1", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.font-mono-data {
+  font-family: "Spline Sans Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* 페이지 전환 — 라우트가 바뀔 때 새 화면이 살짝 떠오르며 들어온다 */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-transition {
+  animation: page-fade-in 240ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none;
+  }
+}
+
 @layer components {
   .input-style {
     @apply w-full px-3 py-2 text-sm border border-[#e9e9e7] dark:border-[#3f3f3f] rounded-lg bg-white dark:bg-[#1f1f1f] text-[#37352f] dark:text-[#e6e6e4] placeholder-[#9b9a97] dark:placeholder-[#6b6b6b] focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-colors;

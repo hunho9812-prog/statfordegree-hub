@@ -10,8 +10,8 @@ const PAGE_TITLE_KEY = "statfordegree_content_title";
 const DEFAULT_PAGE_TITLE = "콘텐츠 관리";
 
 const CARDS = [
-  { key: "content_ebook_title", emoji: "📚", iconBg: "bg-[#f0e6e5] dark:bg-[#312625]", title: "전자책", href: "/statfordegree/content/ebook" },
-  { key: "content_lecture_title", emoji: "🎬", iconBg: "bg-[#e7ece6] dark:bg-[#26302a]", title: "동영상 강의", href: "/statfordegree/content/lecture" },
+  { key: "content_ebook_title", title: "전자책", href: "/statfordegree/content/ebook" },
+  { key: "content_lecture_title", title: "동영상 강의", href: "/statfordegree/content/lecture" },
 ];
 
 export default function ContentManagementPage() {
@@ -19,7 +19,7 @@ export default function ContentManagementPage() {
   const isAdmin = profile?.role === "admin";
   const { getTitle, setTitle } = usePageTitles();
   return (
-    <div className="flex-1 overflow-y-auto bg-[#f5f5f7] dark:bg-[#191919]">
+    <div className="flex-1 overflow-y-auto bg-[#f5f5f7] dark:bg-[#191919] font-body-kr">
       <div className="px-8 pt-6">
         <div className="flex items-center gap-4 mb-6">
           <Link
@@ -33,24 +33,26 @@ export default function ContentManagementPage() {
             value={getTitle(PAGE_TITLE_KEY, DEFAULT_PAGE_TITLE)}
             isAdmin={isAdmin}
             onSave={(next) => setTitle(PAGE_TITLE_KEY, next)}
-            className="text-xl font-bold text-[#37352f] dark:text-[#e6e6e4]"
+            className="font-display-kr text-xl font-bold text-[#37352f] dark:text-[#e6e6e4]"
           />
         </div>
       </div>
 
       <div className="flex items-center justify-center px-8 py-8">
         <div className="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-4">
-          {CARDS.map((card) => (
+          {CARDS.map((card, i) => (
             <Link
               key={card.href}
               href={card.href}
               prefetch
-              className="group bg-white dark:bg-[#252525] rounded-2xl p-6 border border-[#e9e9e7] dark:border-[#2f2f2f] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-1 flex flex-col items-center gap-3 text-center"
+              className="group bg-white dark:bg-[#252525] rounded-[2px] p-4 border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[#1d4f46] dark:hover:border-[#6fb8a8] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(29,79,70,0.35)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-3"
             >
-              <div className={`w-[68px] h-[68px] rounded-[18px] ${card.iconBg} flex items-center justify-center text-3xl`}>
-                {card.emoji}
-              </div>
-              <p className="font-medium text-sm text-[#37352f] dark:text-[#e6e6e4]">{getTitle(card.key, card.title)}</p>
+              <span className="font-display-en italic text-[15px] leading-none w-7 pt-2 border-t-2 border-[#1d4f46] dark:border-[#6fb8a8] text-[#1d4f46] dark:text-[#6fb8a8] transition-[width] duration-200 group-hover:w-10">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p className="font-display-kr font-semibold text-[14px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[#1d4f46] dark:decoration-[#6fb8a8] underline-offset-[3px]">
+                {getTitle(card.key, card.title)}
+              </p>
             </Link>
           ))}
         </div>
