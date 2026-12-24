@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useWorkspaceStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { HUB_ACCENT_COLORS, getHubAccentColor } from "@/lib/hub-colors";
 
 // 카드 id → 아이콘. 미니멀("스튜디오 인덱스") 톤을 유지하기 위해 얇은 선 아이콘만
 // 쓰고 색상 타일/그라데이션은 쓰지 않는다. 매핑이 없는(사용자가 직접 추가한) 카드는
@@ -25,6 +26,22 @@ const ICON_MAP: Record<string, LucideIcon> = {
   admin: UserCog,
 };
 const DEFAULT_ICON: LucideIcon = LayoutGrid;
+
+// 카드 id → 색(lib/hub-colors의 검증된 따뜻한 팔레트). 드래그로 순서가 바뀌어도
+// 같은 카드는 같은 색을 유지하도록 위치가 아니라 id로 고정 배정한다. 매핑이
+// 없는(사용자가 직접 추가한) 카드는 그룹 내 위치 기준으로 순환 배정.
+const CARD_COLOR_MAP: Record<string, string> = {
+  accounting: HUB_ACCENT_COLORS[0],
+  manual: HUB_ACCENT_COLORS[1],
+  crm: HUB_ACCENT_COLORS[2],
+  keywords: HUB_ACCENT_COLORS[3],
+  content: HUB_ACCENT_COLORS[4],
+  tasks: HUB_ACCENT_COLORS[0],
+  admin: HUB_ACCENT_COLORS[1],
+};
+function getCardAccent(card: DashCard, posInGroup: number): string {
+  return CARD_COLOR_MAP[card.id] ?? getHubAccentColor(posInGroup);
+}
 
 // 서비스별(스탯포디그리/플루엔토 등) 진입 허브 — 카드 목록/순서/이름은
 // storageKey로 구분된 localStorage에 저장되어 서비스끼리 서로 영향을 주지 않음.
@@ -175,6 +192,7 @@ export default function DashboardHub({
           key={card.id}
           card={card}
           index={posInGroup + 1}
+          accent={getCardAccent(card, posInGroup)}
           editMode={editMode}
           titleValue={editTitles[card.id] ?? card.title}
           onTitleChange={(v) => setEditTitles((prev) => ({ ...prev, [card.id]: v }))}
@@ -299,12 +317,13 @@ export default function DashboardHub({
 
 // ── DashCardItem ──────────────────────────────────────────────────────────────
 
-function IndexMark({ index, interactive }: { index: number; interactive?: boolean }) {
+function IndexMark({ index, interactive, color }: { index: number; interactive?: boolean; color?: string }) {
   return (
     <span
+      style={color ? { borderColor: color, color } : undefined}
       className={cn(
         "font-display-en italic text-[15px] leading-none w-7 pt-2 border-t-2",
-        ACCENT_BORDER, ACCENT,
+        !color && [ACCENT_BORDER, ACCENT],
         interactive && "transition-[width] duration-200 group-hover:w-10"
       )}
     >
@@ -314,12 +333,13 @@ function IndexMark({ index, interactive }: { index: number; interactive?: boolea
 }
 
 function DashCardItem({
-  card, index, editMode, titleValue,
+  card, index, accent, editMode, titleValue,
   onTitleChange, onDelete,
   onDragStart, onDragOver,
 }: {
   card: DashCard;
   index: number;
+  accent: string;
   editMode: boolean;
   titleValue: string;
   onTitleChange: (v: string) => void;
@@ -354,8 +374,8 @@ function DashCardItem({
         </button>
 
         <div className="w-full pt-5 flex items-center justify-between">
-          <IndexMark index={index} />
-          <Icon size={26} strokeWidth={1.5} className={ACCENT} />
+          <IndexMark index={index} color={accent} />
+          <Icon size={26} strokeWidth={1.5} style={{ color: accent }} />
         </div>
 
         {/* 이름 변경 input */}
@@ -378,11 +398,12 @@ function DashCardItem({
     <Link
       href={card.href}
       prefetch
-      className="group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[152px] border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[#1d4f46] dark:hover:border-[#6fb8a8] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(29,79,70,0.35)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-4"
+      style={{ "--accent": accent } as React.CSSProperties}
+      className="group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[152px] border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[var(--accent)] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-4"
     >
-      <Icon size={30} strokeWidth={1.5} className={ACCENT} />
-      <IndexMark index={index} interactive />
-      <p className="font-display-kr font-semibold text-[15px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[#1d4f46] dark:decoration-[#6fb8a8] underline-offset-[3px]">
+      <Icon size={30} strokeWidth={1.5} style={{ color: accent }} />
+      <IndexMark index={index} interactive color={accent} />
+      <p className="font-display-kr font-semibold text-[15px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[var(--accent)] underline-offset-[3px]">
         {card.title}
       </p>
     </Link>
