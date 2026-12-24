@@ -6,9 +6,25 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft, RefreshCw, Settings2, Check, X,
   Plus, GripVertical,
+  Wallet, BookOpen, Users, Search, FolderOpen, ClipboardList, UserCog, LayoutGrid,
+  type LucideIcon,
 } from "lucide-react";
 import { useWorkspaceStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+
+// 카드 id → 아이콘. 미니멀("스튜디오 인덱스") 톤을 유지하기 위해 얇은 선 아이콘만
+// 쓰고 색상 타일/그라데이션은 쓰지 않는다. 매핑이 없는(사용자가 직접 추가한) 카드는
+// DEFAULT_ICON으로 대체.
+const ICON_MAP: Record<string, LucideIcon> = {
+  accounting: Wallet,
+  manual: BookOpen,
+  crm: Users,
+  keywords: Search,
+  content: FolderOpen,
+  tasks: ClipboardList,
+  admin: UserCog,
+};
+const DEFAULT_ICON: LucideIcon = LayoutGrid;
 
 // 서비스별(스탯포디그리/플루엔토 등) 진입 허브 — 카드 목록/순서/이름은
 // storageKey로 구분된 localStorage에 저장되어 서비스끼리 서로 영향을 주지 않음.
@@ -153,7 +169,7 @@ export default function DashboardHub({
   };
 
   const renderGrid = (groupCards: { card: DashCard; idx: number }[], group?: string) => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
       {groupCards.map(({ card, idx }, posInGroup) => (
         <DashCardItem
           key={card.id}
@@ -172,7 +188,7 @@ export default function DashboardHub({
         <button
           onClick={() => openAddModal(group)}
           className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-[2px] border-2 border-dashed border-[#d9d9d7] dark:border-[#3f3f3f] bg-transparent transition-colors min-h-[108px] text-[#9b9a97] dark:text-[#6b6b6b]",
+            "flex flex-col items-center justify-center gap-2 rounded-[2px] border-2 border-dashed border-[#d9d9d7] dark:border-[#3f3f3f] bg-transparent transition-colors min-h-[152px] text-[#9b9a97] dark:text-[#6b6b6b]",
             "hover:border-[#1d4f46] dark:hover:border-[#6fb8a8] hover:bg-[#1d4f46]/5 dark:hover:bg-[#6fb8a8]/10 hover:text-[#1d4f46] dark:hover:text-[#6fb8a8]"
           )}
         >
@@ -311,6 +327,8 @@ function DashCardItem({
   onDragStart: () => void;
   onDragOver: (e: React.DragEvent) => void;
 }) {
+  const Icon = ICON_MAP[card.id] ?? DEFAULT_ICON;
+
   if (editMode) {
     return (
       <div
@@ -318,7 +336,7 @@ function DashCardItem({
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         className={cn(
-          "relative group bg-white dark:bg-[#252525] rounded-[2px] p-4 border-2 flex flex-col items-start gap-2.5 cursor-grab active:cursor-grabbing",
+          "relative group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[152px] border-2 flex flex-col items-start gap-3 cursor-grab active:cursor-grabbing",
           ACCENT_BORDER
         )}
       >
@@ -335,8 +353,9 @@ function DashCardItem({
           <X size={11} />
         </button>
 
-        <div className="w-full pt-5">
+        <div className="w-full pt-5 flex items-center justify-between">
           <IndexMark index={index} />
+          <Icon size={26} strokeWidth={1.5} className={ACCENT} />
         </div>
 
         {/* 이름 변경 input */}
@@ -359,10 +378,11 @@ function DashCardItem({
     <Link
       href={card.href}
       prefetch
-      className="group bg-white dark:bg-[#252525] rounded-[2px] p-4 border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[#1d4f46] dark:hover:border-[#6fb8a8] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(29,79,70,0.35)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-3"
+      className="group bg-white dark:bg-[#252525] rounded-[2px] p-6 min-h-[152px] border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[#1d4f46] dark:hover:border-[#6fb8a8] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(29,79,70,0.35)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-4"
     >
+      <Icon size={30} strokeWidth={1.5} className={ACCENT} />
       <IndexMark index={index} interactive />
-      <p className="font-display-kr font-semibold text-[14px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[#1d4f46] dark:decoration-[#6fb8a8] underline-offset-[3px]">
+      <p className="font-display-kr font-semibold text-[15px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[#1d4f46] dark:decoration-[#6fb8a8] underline-offset-[3px]">
         {card.title}
       </p>
     </Link>

@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, NotebookText, Calculator } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { usePageTitles } from "@/hooks/usePageTitles";
 import { EditableTitle } from "@/components/EditableTitle";
+import { HubCardGrid } from "@/components/HubCardGrid";
 
 const PAGE_TITLE_KEY = "fluento_accounting_title";
 const DEFAULT_PAGE_TITLE = "회계";
 
 const CARDS = [
-  { key: "fluento_ledger_title", title: "장부",   href: "/fluento/ledger" },
-  { key: "fluento_calculator_title", title: "계산기", href: "/fluento/calculator" },
+  { key: "fluento_ledger_title", title: "장부",   href: "/fluento/ledger", icon: NotebookText },
+  { key: "fluento_calculator_title", title: "계산기", href: "/fluento/calculator", icon: Calculator },
 ];
 
 export default function FluentoAccountingPage() {
@@ -40,23 +41,7 @@ export default function FluentoAccountingPage() {
       </div>
 
       <div className="flex items-center justify-center px-8 py-8">
-        <div className="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-4">
-          {CARDS.map((card, i) => (
-            <Link
-              key={card.href}
-              href={card.href}
-              prefetch
-              className="group bg-white dark:bg-[#252525] rounded-[2px] p-4 border border-[#e9e9e7] dark:border-[#2f2f2f] transition-[transform,box-shadow,background-color,border-color] duration-200 hover:border-[#1d4f46] dark:hover:border-[#6fb8a8] hover:bg-[#f6faf9] dark:hover:bg-[#1a2420] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(29,79,70,0.35)] dark:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] flex flex-col items-start gap-3"
-            >
-              <span className="font-display-en italic text-[15px] leading-none w-7 pt-2 border-t-2 border-[#1d4f46] dark:border-[#6fb8a8] text-[#1d4f46] dark:text-[#6fb8a8] transition-[width] duration-200 group-hover:w-10">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <p className="font-display-kr font-semibold text-[14px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[#1d4f46] dark:decoration-[#6fb8a8] underline-offset-[3px]">
-                {getTitle(card.key, card.title)}
-              </p>
-            </Link>
-          ))}
-        </div>
+        <HubCardGrid cards={CARDS} getTitle={getTitle} />
       </div>
     </div>
   );
