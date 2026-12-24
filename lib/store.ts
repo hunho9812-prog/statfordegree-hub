@@ -1302,6 +1302,11 @@ const customerDefaults: Partial<Customer> = {
   custom_fields: {},
 };
 
+// 퇴사 등으로 목록에서 제외할 담당자. crmAssignees는 브라우저별 localStorage에 저장되므로
+// 기본값에서 빼는 것만으로는 기존 사용자 화면에 계속 남는다 → 불러올 때(merge) 걸러낸다.
+// 고객 데이터의 과거 배정 이력은 건드리지 않는다.
+const RETIRED_ASSIGNEES = ["오승준"];
+
 const freshState = {
   pages: initialPages,
   rootPageIds: [MENU_IDS.MANUAL, MENU_IDS.TAX, MENU_IDS.ADMATCH, MENU_IDS.STATGENIE],
@@ -2392,6 +2397,15 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       name: "statfordegree-hub-storage",
       version: 9,
       storage: createDebouncedLocalStorage(800),
+      merge: (persistedState, currentState) => {
+        const merged = { ...currentState, ...(persistedState as Partial<typeof currentState>) };
+        return {
+          ...merged,
+          crmAssignees: merged.crmAssignees.filter(
+            (name) => !RETIRED_ASSIGNEES.includes(name.normalize("NFC").trim())
+          ),
+        };
+      },
       migrate: (persistedState: unknown, version: number) => {
         const s = persistedState as Record<string, unknown>;
         const DEFAULT_TITLES = ["팀 메뉴얼 초안 작성", "업무 프로세스 정리"];
