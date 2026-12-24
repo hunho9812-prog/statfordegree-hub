@@ -10,13 +10,14 @@ export interface KeywordEntry {
 }
 
 export const dbKeywords = {
-  async fetchAll(): Promise<KeywordEntry[]> {
+  // 실패 시 null — 빈 목록과 구분해서, 일시적 오류에 화면의 목록이 비워지지 않게 한다
+  async fetchAll(): Promise<KeywordEntry[] | null> {
     if (!supabase) return [];
     const { data, error } = await supabase
       .from("keywords")
       .select("*")
       .order("sort_order", { ascending: true });
-    if (error) { console.error("[keywords] fetchAll:", error); return []; }
+    if (error) { console.error("[keywords] fetchAll:", error); return null; }
     return (data ?? []) as KeywordEntry[];
   },
 

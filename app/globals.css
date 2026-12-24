@@ -45,7 +45,7 @@
   }
 }
 .page-transition {
-  animation: page-fade-in 240ms ease-out both;
+  animation: page-fade-in 100ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   .page-transition {

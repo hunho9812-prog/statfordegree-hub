@@ -1,20 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { useMembers, type Member } from "@/hooks/useMembers";
 import { Trash2, RefreshCw, Crown, User, AlertTriangle, Check, X } from "lucide-react";
-
-interface Member {
-  id: string;
-  name: string;
-  email: string;
-  role: "admin" | "member";
-  status: "pending" | "approved" | "rejected";
-  created_at: string;
-  accounting_access?: boolean;
-  manual_access?: boolean;
-  crm_access?: boolean;
-}
 
 function AccessToggle({ value, onToggle }: { value: boolean; onToggle: () => void }) {
   return (
@@ -35,25 +24,9 @@ export default function AdminPage() {
   const { profile } = useAuth();
   const isAdmin = profile?.role === "admin";
 
-  const [members, setMembers] = useState<Member[]>([]);
-  const [membersLoading, setMembersLoading] = useState(true);
+  const { members, setMembers, loading: membersLoading, refreshing, reload: fetchMembers } = useMembers();
   const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
-
-  const fetchMembers = useCallback(async () => {
-    setMembersLoading(true);
-    try {
-      const res = await fetch("/api/admin/members");
-      if (res.ok) {
-        const data = await res.json();
-        setMembers(data.members ?? []);
-      }
-    } finally {
-      setMembersLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { fetchMembers(); }, [fetchMembers]);
 
   // 토글/역할 변경은 낙관적으로 로컬 state를 바로 갱신합니다.
   // 이전에는 성공 시 fetchMembers()로 전체 재조회를 했는데, fetchMembers가
@@ -67,7 +40,7 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ role: newRole }),
     });
-    if (!res.ok) setMembers(prevMembers);
+    if (!res.ok) setMembers(() => prevMembers);
   }
 
   async function handleAccessToggle(memberId: string, field: "accounting_access" | "manual_access" | "crm_access", current: boolean) {
@@ -78,7 +51,7 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ [field]: !current }),
     });
-    if (!res.ok) setMembers(prevMembers);
+    if (!res.ok) setMembers(() => prevMembers);
   }
 
   async function handleDelete() {
@@ -110,7 +83,7 @@ export default function AdminPage() {
             onClick={fetchMembers}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#9b9a97] hover:bg-[#f7f6f3] dark:hover:bg-[#2f2f2f] transition-colors border border-[#e9e9e7] dark:border-[#2f2f2f]"
           >
-            <RefreshCw size={13} />
+            <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
             새로고침
           </button>
         </div>

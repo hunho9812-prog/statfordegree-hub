@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { ADMIN_EMAIL, type UserProfile } from "@/lib/auth";
+import { clearCache } from "@/lib/session-cache";
 
 interface AuthContextType {
   user: User | null;
@@ -97,6 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (u) {
           loadProfile(u);
         } else {
+          clearCache();
           setProfile(null);
           loadingProfileFor.current = null;
         }
@@ -109,6 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadProfile]);
 
   async function handleSignOut() {
+    clearCache();
     setProfile(null);
     setUser(null);
     loadingProfileFor.current = null;

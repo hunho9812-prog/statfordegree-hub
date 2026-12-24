@@ -14,19 +14,6 @@ export async function GET(req: NextRequest) {
 
     const admin = createAdminClient();
 
-    // 호출자 권한 확인
-    const { data: callerProfile } = await admin
-      .from("team_members")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const isAdmin = callerProfile?.role === "admin" || user.email === ADMIN_EMAIL;
-
-    if (!callerProfile && !isAdmin) {
-      return NextResponse.json({ error: "팀원 정보를 찾을 수 없습니다." }, { status: 403 });
-    }
-
     // 새 컬럼(manual_access, crm_access)이 아직 마이그레이션되지 않은 경우를 대비해
     // 먼저 전체 컬럼으로 시도하고, 실패하면 기존 컬럼만으로 폴백
     let members: Record<string, unknown>[] | null = null;
@@ -50,6 +37,11 @@ export async function GET(req: NextRequest) {
       members = (fallbackResult.data ?? []) as Record<string, unknown>[];
     } else {
       members = (fullResult.data ?? []) as Record<string, unknown>[];
+    }
+
+    // 호출자 권한 확인 — 목록에 호출자도 들어 있으므로 별도 조회 없이 판단 (DB 왕복 1회 절약)
+    if (!members.some((m) => m.id === user.id) && user.email !== ADMIN_EMAIL) {
+      return NextResponse.json({ error: "팀원 정보를 찾을 수 없습니다." }, { status: 403 });
     }
 
     const result = members.map((m) => ({
