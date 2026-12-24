@@ -3,8 +3,8 @@
 import DashboardHub, { type DashCard } from "@/components/DashboardHub";
 
 const DEFAULT_CARDS: DashCard[] = [
-  { id: "accounting", emoji: "🧾", iconBg: "bg-[#e6ebf1] dark:bg-[#232b33]", title: "회계",     href: "/fluento/accounting" },
-  { id: "crm",        emoji: "👥", iconBg: "bg-[#e2e9e0] dark:bg-[#222b23]", title: "고객관리", href: "/fluento/crm" },
+  { id: "accounting", title: "회계",     href: "/fluento/accounting" },
+  { id: "crm",        title: "고객관리", href: "/fluento/crm" },
 ];
 
 // v1 → v2: 기본 카드를 (장부/계산기/고객관리양식) 3개에서 스탯포디그리와 동일한

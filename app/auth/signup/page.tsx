@@ -80,15 +80,15 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f7f6f3] dark:bg-[#191919] px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#f7f6f3] dark:bg-[#191919] px-4 font-body-kr">
       <div className="w-full max-w-sm">
 
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-[#eeede9] dark:bg-[#2a2a27] flex items-center justify-center text-2xl mb-4">
-            📚
+          <div className="w-14 h-14 rounded-[2px] border border-[#1d4f46]/30 dark:border-[#6fb8a8]/30 flex items-center justify-center mb-4">
+            <span className="font-display-en italic text-2xl text-[#1d4f46] dark:text-[#6fb8a8]">S</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#37352f] dark:text-[#e6e6e4] tracking-tight">
+          <h1 className="font-display-en text-2xl font-bold text-[#37352f] dark:text-[#e6e6e4] tracking-tight">
             Statfordegree Hub
           </h1>
           <p className="text-sm text-[#9b9a97] dark:text-[#6b6b6b] mt-1">
