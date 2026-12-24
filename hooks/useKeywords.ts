@@ -3,30 +3,33 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { dbKeywords, type KeywordEntry } from "@/lib/db-keywords";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { loadCached, readCache, writeCache } from "@/lib/session-cache";
 
 const REALTIME_DEBOUNCE_MS = 400;
 
-// 세션 내 모듈 레벨 캐시 — 페이지를 벗어났다가 다시 들어와도 이전 데이터를
-// 즉시 보여주고(깜빡이는 로딩 없이) 뒤에서 조용히 최신화합니다(stale-while-revalidate).
-let cachedEntries: KeywordEntry[] | null = null;
+// 캐시된 목록을 즉시 보여주고(깜빡이는 로딩 없이) 뒤에서 조용히 최신화합니다(stale-while-revalidate).
+const CACHE_KEY = "keywords";
+
+export function loadKeywords(): Promise<KeywordEntry[] | null> {
+  return loadCached(CACHE_KEY, () => dbKeywords.fetchAll());
+}
 
 export function useKeywords() {
-  const [entries, setEntries] = useState<KeywordEntry[]>(() => cachedEntries ?? []);
-  const [loading, setLoading] = useState(() => cachedEntries === null);
+  const [entries, setEntries] = useState<KeywordEntry[]>(() => readCache<KeywordEntry[]>(CACHE_KEY) ?? []);
+  const [loading, setLoading] = useState(() => readCache(CACHE_KEY) === null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const setEntriesAndCache: typeof setEntries = useCallback((update) => {
     setEntries((prev) => {
       const next = typeof update === "function" ? (update as (p: KeywordEntry[]) => KeywordEntry[])(prev) : update;
-      cachedEntries = next;
+      writeCache(CACHE_KEY, next);
       return next;
     });
   }, []);
 
   const reload = useCallback(async () => {
-    const data = await dbKeywords.fetchAll();
-    cachedEntries = data;
-    setEntries(data);
+    const data = await loadKeywords();
+    if (data) setEntries(data);
     setLoading(false);
   }, []);
 
