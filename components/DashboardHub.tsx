@@ -329,7 +329,7 @@ function IndexMark({ index, interactive, color }: { index: number; interactive?:
     <span
       style={color ? { borderColor: color, color } : undefined}
       className={cn(
-        "font-display-en italic text-[15px] leading-none w-7 pt-2 border-t-2",
+        "font-display-en italic text-[18px] leading-none w-7 pt-2 border-t-2",
         !color && [ACCENT_BORDER, ACCENT],
         interactive && "transition-[width] duration-200 group-hover:w-10"
       )}
@@ -410,7 +410,7 @@ function DashCardItem({
     >
       <Icon size={30} strokeWidth={1.5} style={{ color: accent }} />
       <IndexMark index={index} interactive color={accent} />
-      <p className="font-display-kr font-semibold text-[15px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[var(--accent)] underline-offset-[3px]">
+      <p className="font-display-kr font-semibold text-[18px] text-[#37352f] dark:text-[#e6e6e4] group-hover:underline decoration-[var(--accent)] underline-offset-[3px]">
         {card.title}
       </p>
     </Link>
