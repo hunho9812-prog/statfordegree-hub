@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, LineChart, ListOrdered } from "lucide-react";
+import { ArrowLeft, BarChart3, LineChart, ListOrdered } from "lucide-react";
 import { usePageTitles } from "@/hooks/usePageTitles";
 import { useAuth } from "@/components/AuthProvider";
 import { EditableTitle } from "@/components/EditableTitle";
@@ -13,6 +13,7 @@ const DEFAULT_PAGE_TITLE = "전자책";
 const CARDS = [
   { key: "content_ledger_title", title: "현금흐름표", href: "/statfordegree/content/ebook/ledger", icon: LineChart },
   { key: "content_transactions_title", title: "거래 기록", href: "/statfordegree/content/ebook/transactions", icon: ListOrdered },
+  { key: "content_ebook_stats_title", title: "통계", href: "/statfordegree/content/ebook/stats", icon: BarChart3 },
 ];
 
 export default function ContentEbookPage() {
